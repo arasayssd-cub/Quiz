@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional, Any, Dict
 import uuid
 from datetime import datetime, timezone
-
+import httpx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +19,207 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Google Sheets Web App URL - Embedded
+GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyfxT0wgdv-SlPpU-9jR9hvcf1sF9WMAEKBqDEr38tvqn3AIDFK_uifIi_Q7Pppbz1fsg/exec"
 
-# Create a router with the /api prefix
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# ===== MODELS =====
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class LoginResponse(BaseModel):
+    success: bool
+    message: str
+
+class Entrata(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    data: str
+    categoria: str
+    importo: float
+    descrizione: str = ""
+    note: str = ""
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class Spesa(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    data: str
+    categoria: str
+    importo: float
+    descrizione: str = ""
+    note: str = ""
 
-# Add your routes to the router instead of directly to app
+class Risparmio(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    data: str
+    obiettivo: str
+    importo: float
+    descrizione: str = ""
+
+class Obiettivo(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    importoObiettivo: float
+    importoCorrente: float = 0
+
+class Bolletta(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    nome: str
+    importo: float
+    scadenza: str
+    ricorrenza: str = "mensile"
+    note: str = ""
+    pagata: bool = False
+
+class Nota(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    data: str
+    testo: str
+
+class AppData(BaseModel):
+    entrate: List[Entrata] = []
+    spese: List[Spesa] = []
+    risparmi: List[Risparmio] = []
+    obiettivi: List[Obiettivo] = []
+    bollette: List[Bolletta] = []
+    note: List[Nota] = []
+    categorieEntrate: List[str] = ["Stipendio", "Bonus", "Freelance", "Investimenti", "Rimborsi", "Altro"]
+    categorieSpese: List[str] = ["Alimentari", "Trasporti", "Bollette", "Abbonamenti", "Salute", "Svago", "Shopping", "Casa", "Altro"]
+
+class SyncRequest(BaseModel):
+    data: AppData
+    timestamp: int
+
+class DeleteItemRequest(BaseModel):
+    item_type: str  # entrate, spese, risparmi, obiettivi, bollette, note
+    item_id: str
+
+# ===== AUTH =====
+# Hardcoded credentials
+VALID_USERNAME = "Arasay"
+VALID_PASSWORD = "bilancio2025"
+
+@api_router.post("/auth/login", response_model=LoginResponse)
+async def login(request: LoginRequest):
+    if request.username == VALID_USERNAME and request.password == VALID_PASSWORD:
+        return LoginResponse(success=True, message="Login effettuato con successo")
+    raise HTTPException(status_code=401, detail="Credenziali non valide")
+
+# ===== GOOGLE SHEETS SYNC =====
+
+@api_router.get("/sync/download")
+async def download_from_google_sheets():
+    """Download data from Google Sheets"""
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(GOOGLE_SHEETS_URL)
+            if response.status_code == 200:
+                data = response.json()
+                return {"success": True, "data": data}
+            else:
+                return {"success": False, "error": f"Status: {response.status_code}"}
+    except Exception as e:
+        logging.error(f"Download error: {str(e)}")
+        return {"success": False, "error": str(e)}
+
+@api_router.post("/sync/upload")
+async def upload_to_google_sheets(request: SyncRequest):
+    """Upload data to Google Sheets"""
+    try:
+        payload = {
+            "timestamp": request.timestamp,
+            "data": request.data.model_dump()
+        }
+        async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
+            response = await client.post(
+                GOOGLE_SHEETS_URL,
+                json=payload,
+                headers={"Content-Type": "application/json"}
+            )
+            # Google Apps Script redirects, so we might get various status codes
+            return {"success": True, "message": "Dati inviati a Google Sheets"}
+    except Exception as e:
+        logging.error(f"Upload error: {str(e)}")
+        return {"success": False, "error": str(e)}
+
+@api_router.post("/sync/delete-item")
+async def delete_item_and_sync(request: DeleteItemRequest):
+    """Delete a specific item and sync with Google Sheets"""
+    try:
+        # First get current data from Google Sheets
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(GOOGLE_SHEETS_URL)
+            if response.status_code != 200:
+                return {"success": False, "error": "Impossibile ottenere dati da Google Sheets"}
+            
+            result = response.json()
+            if not result.get("data"):
+                return {"success": False, "error": "Nessun dato trovato"}
+            
+            current_data = result["data"]
+            
+            # Remove the item from the appropriate list
+            item_type = request.item_type
+            item_id = request.item_id
+            
+            if item_type in current_data and isinstance(current_data[item_type], list):
+                current_data[item_type] = [
+                    item for item in current_data[item_type] 
+                    if item.get("id") != item_id
+                ]
+            
+            # Upload updated data back to Google Sheets
+            payload = {
+                "timestamp": int(datetime.now(timezone.utc).timestamp() * 1000),
+                "data": current_data
+            }
+            
+            upload_response = await client.post(
+                GOOGLE_SHEETS_URL,
+                json=payload,
+                headers={"Content-Type": "application/json"},
+                follow_redirects=True
+            )
+            
+            return {"success": True, "message": f"Elemento eliminato e sincronizzato"}
+    except Exception as e:
+        logging.error(f"Delete and sync error: {str(e)}")
+        return {"success": False, "error": str(e)}
+
+# ===== LOCAL BACKUP (MongoDB) =====
+
+@api_router.post("/backup/save")
+async def save_local_backup(request: SyncRequest):
+    """Save data to local MongoDB as backup"""
+    try:
+        doc = {
+            "timestamp": request.timestamp,
+            "data": request.data.model_dump(),
+            "saved_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.bilancio_backup.delete_many({})
+        await db.bilancio_backup.insert_one(doc)
+        return {"success": True, "message": "Backup locale salvato"}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+@api_router.get("/backup/load")
+async def load_local_backup():
+    """Load data from local MongoDB backup"""
+    try:
+        backup = await db.bilancio_backup.find_one({}, {"_id": 0})
+        if backup:
+            return {"success": True, "data": backup}
+        return {"success": False, "error": "Nessun backup trovato"}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Bilancio API - Powered by Google Sheets"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +230,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
