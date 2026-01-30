@@ -1,0 +1,114 @@
+{
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Plus Jakarta Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700,
+      "black": 900
+    },
+    "sizes": {
+      "h1": "text-4xl md:text-6xl tracking-tight",
+      "h2": "text-3xl md:text-4xl tracking-tight",
+      "h3": "text-2xl md:text-3xl",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm text-muted-foreground"
+    }
+  },
+  "colors": {
+    "theme": "dark",
+    "palette": {
+      "background": {
+        "default": "#0F1717",
+        "paper": "#1A2626",
+        "subtle": "#2F4F4F"
+      },
+      "primary": {
+        "main": "#FFD700",
+        "hover": "#E6C200",
+        "foreground": "#000000"
+      },
+      "secondary": {
+        "main": "#2F4F4F",
+        "foreground": "#FFFFFF"
+      },
+      "functional": {
+        "income": "#10B981",
+        "expense": "#EF4444",
+        "savings": "#6366F1",
+        "bills": "#F59E0B"
+      },
+      "text": {
+        "primary": "#F8FAFC",
+        "secondary": "#94A3B8",
+        "muted": "#64748B"
+      },
+      "border": {
+        "default": "rgba(255, 215, 0, 0.15)",
+        "active": "rgba(255, 215, 0, 0.4)"
+      }
+    }
+  },
+  "layout": {
+    "grid_system": "Bento Grid (CSS Grid)",
+    "spacing": {
+      "container_padding": "p-4 md:p-8 lg:p-12",
+      "section_gap": "gap-6 md:gap-8",
+      "card_padding": "p-6"
+    },
+    "radius": {
+      "default": "rounded-xl",
+      "card": "rounded-2xl",
+      "button": "rounded-full"
+    }
+  },
+  "components": {
+    "cards": {
+      "style": "glass-gunmetal",
+      "classes": "bg-[#1A2626]/60 backdrop-blur-xl border border-[#FFD700]/10 shadow-lg hover:border-[#FFD700]/30 transition-all duration-300",
+      "variants": {
+        "income": "bg-emerald-900/20 border-emerald-500/20 hover:border-emerald-500/40",
+        "expense": "bg-rose-900/20 border-rose-500/20 hover:border-rose-500/40",
+        "savings": "bg-indigo-900/20 border-indigo-500/20 hover:border-indigo-500/40"
+      }
+    },
+    "buttons": {
+      "primary": "bg-[#FFD700] text-black font-bold hover:bg-[#E6C200] shadow-[0_0_15px_rgba(255,215,0,0.3)]",
+      "secondary": "bg-[#2F4F4F] text-white hover:bg-[#3A6060] border border-[#FFD700]/20",
+      "ghost": "hover:bg-[#FFD700]/10 text-[#FFD700]"
+    },
+    "inputs": {
+      "style": "bg-[#0F1717] border border-[#2F4F4F] focus:border-[#FFD700] text-white placeholder:text-gray-500 rounded-lg h-12"
+    }
+  },
+  "assets": {
+    "images": {
+      "login_bg": "https://images.unsplash.com/photo-1761437855740-c894da924d79?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "logo_placeholder": "https://placehold.co/100x100/FFD700/000000?text=G"
+    },
+    "icons": "Lucide React (default)"
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'recharts' for charts and 'framer-motion' for animations.",
+    "2. THEME: Enforce Dark Mode globally. Set 'bg-[#0F1717]' as the body background in index.css.",
+    "3. FONTS: Import 'Outfit' and 'Plus Jakarta Sans' from Google Fonts in index.css.",
+    "4. LOGIN: Create a Login page with the 'login_bg' image as a side panel or background overlay. Hardcode username 'Arasay' for demo purposes.",
+    "5. DASHBOARD: Implement a Bento Grid layout. Use the 'glass-gunmetal' card style for all widgets.",
+    "6. NAVIGATION: Create a Sidebar (Desktop) / Bottom Tab Bar (Mobile) using the Gunmetal color palette.",
+    "7. GOOGLE SHEETS: Mock the API calls for now, but structure the data service to be easily swappable with a real Google Sheets API client.",
+    "8. INTERACTION: Add hover effects to all cards (scale 1.02 + border glow).",
+    "9. DATA-TESTID: Ensure every button and input has a unique data-testid."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid generic 'Bootstrap' layouts. Use asymmetry and whitespace.",
+    "Do not use pure black (#000000) for backgrounds; use rich dark greys (#0F1717).",
+    "Ensure text contrast ratios meet WCAG AA standards (Gold on Black is high contrast).",
+    "Use 'sonner' for all toast notifications.",
+    "Animate page transitions using framer-motion (fade + slide up)."
+  ]
+}
