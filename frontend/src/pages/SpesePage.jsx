@@ -164,12 +164,12 @@ export default function SpesePage({ data, updateData, deleteItemAndSync, syncing
         
         <div className="filter-group">
           <label>Mese</label>
-          <Select value={filterMonth} onValueChange={setFilterMonth}>
+          <Select value={filterMonth || "all"} onValueChange={(v) => setFilterMonth(v === "all" ? "" : v)}>
             <SelectTrigger className="w-40 input-dark" data-testid="filter-month">
               <SelectValue placeholder="Tutti" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tutti</SelectItem>
+              <SelectItem value="all">Tutti</SelectItem>
               {months.map(m => (
                 <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
               ))}
@@ -179,12 +179,12 @@ export default function SpesePage({ data, updateData, deleteItemAndSync, syncing
 
         <div className="filter-group">
           <label>Anno</label>
-          <Select value={filterYear} onValueChange={setFilterYear}>
+          <Select value={filterYear || "all"} onValueChange={(v) => setFilterYear(v === "all" ? "" : v)}>
             <SelectTrigger className="w-32 input-dark" data-testid="filter-year">
               <SelectValue placeholder="Tutti" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tutti</SelectItem>
+              <SelectItem value="all">Tutti</SelectItem>
               {availableYears.map(y => (
                 <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
               ))}
