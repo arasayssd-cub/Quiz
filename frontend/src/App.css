@@ -1,34 +1,223 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* Global App Styles */
+.App {
+  min-height: 100vh;
+  background-color: #0F1717;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+/* Card styles */
+.summary-card {
+  @apply glass-card p-6 rounded-2xl;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
+.summary-card-income {
+  @apply card-income;
+}
+
+.summary-card-expense {
+  @apply card-expense;
+}
+
+.summary-card-savings {
+  @apply card-savings;
+}
+
+.summary-card-bills {
+  @apply card-bills;
+}
+
+/* Form grid */
+.form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Table styles */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  background: rgba(47, 79, 79, 0.5);
+  color: #FFD700;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+  color: #F8FAFC;
+}
+
+.data-table tr:hover td {
+  background: rgba(255, 215, 0, 0.05);
+}
+
+/* Badge styles */
+.badge-income {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10B981;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.badge-expense {
+  background: rgba(239, 68, 68, 0.2);
+  color: #EF4444;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.badge-savings {
+  background: rgba(99, 102, 241, 0.2);
+  color: #6366F1;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: #64748B;
+}
+
+.empty-state-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+/* Mobile bottom nav */
+@media (max-width: 1023px) {
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1A2626;
+    border-top: 1px solid rgba(255, 215, 0, 0.15);
+    padding: 8px;
+    z-index: 50;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+    justify-content: space-around;
+  }
+  
+  .main-content {
+    padding-bottom: 80px;
+  }
 }
 
-.App-link {
-    color: #61dafb;
+/* Sync indicator */
+.sync-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: #64748B;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.sync-indicator.syncing {
+  color: #FFD700;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.sync-dot.syncing {
+  background: #FFD700;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Urgency styles for bills */
+.scadenza-urgente {
+  border-left: 4px solid #F59E0B !important;
+}
+
+.scadenza-critica {
+  border-left: 4px solid #EF4444 !important;
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+}
+
+/* Filter section */
+.filter-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(26, 38, 38, 0.5);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-group label {
+  font-size: 0.75rem;
+  color: #94A3B8;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Total display */
+.total-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+
+.total-label {
+  font-size: 0.875rem;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.total-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFD700;
+}
+
+.total-value.income {
+  color: #10B981;
+}
+
+.total-value.expense {
+  color: #EF4444;
 }
