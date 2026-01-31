@@ -28,7 +28,6 @@ api_router = APIRouter(prefix="/api")
 # ===== MODELS =====
 
 class LoginRequest(BaseModel):
-    username: str
     password: str
 
 class LoginResponse(BaseModel):
@@ -97,15 +96,14 @@ class DeleteItemRequest(BaseModel):
     item_id: str
 
 # ===== AUTH =====
-# Hardcoded credentials
-VALID_USERNAME = "Arasay"
+# Hardcoded password only
 VALID_PASSWORD = "187Aarasay26"
 
 @api_router.post("/auth/login", response_model=LoginResponse)
 async def login(request: LoginRequest):
-    if request.username == VALID_USERNAME and request.password == VALID_PASSWORD:
+    if request.password == VALID_PASSWORD:
         return LoginResponse(success=True, message="Login effettuato con successo")
-    raise HTTPException(status_code=401, detail="Credenziali non valide")
+    raise HTTPException(status_code=401, detail="Password non valida")
 
 # ===== GOOGLE SHEETS SYNC =====
 
