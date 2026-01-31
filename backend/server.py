@@ -113,11 +113,15 @@ async def login(request: LoginRequest):
 async def download_from_google_sheets():
     """Download data from Google Sheets"""
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
             response = await client.get(GOOGLE_SHEETS_URL)
             if response.status_code == 200:
-                data = response.json()
-                return {"success": True, "data": data}
+                try:
+                    data = response.json()
+                    return {"success": True, "data": data}
+                except Exception as json_err:
+                    logging.error(f"JSON parse error: {str(json_err)}, response: {response.text[:500]}")
+                    return {"success": False, "error": "Invalid JSON response"}
             else:
                 return {"success": False, "error": f"Status: {response.status_code}"}
     except Exception as e:
