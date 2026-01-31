@@ -4,27 +4,6 @@
   background-color: #0F1717;
 }
 
-/* Card styles */
-.summary-card {
-  @apply glass-card p-6 rounded-2xl;
-}
-
-.summary-card-income {
-  @apply card-income;
-}
-
-.summary-card-expense {
-  @apply card-expense;
-}
-
-.summary-card-savings {
-  @apply card-savings;
-}
-
-.summary-card-bills {
-  @apply card-bills;
-}
-
 /* Form grid */
 .form-grid {
   display: grid;
