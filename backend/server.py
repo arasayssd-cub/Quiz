@@ -99,7 +99,7 @@ class DeleteItemRequest(BaseModel):
 # ===== AUTH =====
 # Hardcoded credentials
 VALID_USERNAME = "Arasay"
-VALID_PASSWORD = "bilancio2025"
+VALID_PASSWORD = "187Aarasay26"
 
 @api_router.post("/auth/login", response_model=LoginResponse)
 async def login(request: LoginRequest):
