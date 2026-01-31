@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Lock, User, Wallet, Eye, EyeOff } from "lucide-react";
+import { Lock, Wallet, Eye, EyeOff } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
@@ -10,7 +10,6 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 export default function LoginPage({ onLogin }) {
-  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,7 +22,6 @@ export default function LoginPage({ onLogin }) {
 
     try {
       const response = await axios.post(`${API}/auth/login`, {
-        username,
         password
       });
       
@@ -32,8 +30,8 @@ export default function LoginPage({ onLogin }) {
         onLogin();
       }
     } catch (err) {
-      setError("Username o password non validi");
-      toast.error("Credenziali non valide");
+      setError("Password non valida");
+      toast.error("Password non valida");
     } finally {
       setLoading(false);
     }
@@ -66,29 +64,12 @@ export default function LoginPage({ onLogin }) {
           <h1 className="text-3xl font-bold text-white font-['Outfit'] mb-2">
             Gestione Bilancio
           </h1>
-          <p className="text-[#64748B]">Accedi al tuo account personale</p>
+          <p className="text-[#64748B]">Inserisci la password per accedere</p>
         </div>
 
         {/* Login Card */}
         <div className="glass-card p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Username */}
-            <div className="space-y-2">
-              <label className="text-sm text-[#94A3B8] font-medium flex items-center gap-2">
-                <User size={16} />
-                Username
-              </label>
-              <Input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Inserisci username"
-                className="input-dark h-12 rounded-xl"
-                data-testid="login-username"
-                required
-              />
-            </div>
-
             {/* Password */}
             <div className="space-y-2">
               <label className="text-sm text-[#94A3B8] font-medium flex items-center gap-2">
